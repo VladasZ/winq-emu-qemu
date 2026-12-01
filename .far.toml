@@ -1,0 +1,4 @@
+# The build and its result stay on the builder, they are made per machine.
+skip = ["/build", "/dist", "__pycache__"]
+# `target` holds the code of the CPUs here, it is no build folder.
+send = ["target"]
