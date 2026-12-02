@@ -20,4 +20,10 @@
  */
 extern int (*qemu_main)(void);
 
+/*
+ * The body of the main() of qemu-system. A program that links QEMU into
+ * itself calls this in place of main().
+ */
+int qemu_system_main(int argc, char **argv);
+
 #endif /* QEMU_MAIN_H */

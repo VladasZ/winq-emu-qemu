@@ -1057,8 +1057,12 @@ endif
 
 # This workaround is required due to a bug in pkg-config file for glib as it
 # doesn't define GLIB_STATIC_COMPILATION for pkg-config --static
+glib_iconv = not_found
 if host_os == 'windows' and get_option('prefer_static')
   glib_cflags += ['-DGLIB_STATIC_COMPILATION']
+  # The pkg-config file of glib in MSYS2 names libintl, but not the libiconv
+  # that a static libintl needs.
+  glib_iconv = cc.find_library('iconv', static: true)
 endif
 
 # Sanity check that the current size_t matches the
@@ -1082,7 +1086,7 @@ if not cc.compiles('''
         to the right pkg-config files for your build target.''')
 endif
 
-glib = declare_dependency(dependencies: [glib_pc, gmodule],
+glib = declare_dependency(dependencies: [glib_pc, gmodule, glib_iconv],
                           compile_args: glib_cflags,
                           version: glib_pc.version())
 
@@ -4413,14 +4417,14 @@ foreach target : target_dirs
     execs = [{
       'name': 'qemu-system-' + target_name,
       'win_subsystem': 'console',
-      'sources': [main_rs, files('system/main.c')],
+      'sources': [main_rs, files('system/main.c', 'system/main-exe.c')],
       'dependencies': [sdl]
     }]
     if host_os == 'windows' and (sdl.found() or gtk.found())
       execs += [{
         'name': 'qemu-system-' + target_name + 'w',
         'win_subsystem': 'windows',
-        'sources': [main_rs, files('system/main.c')],
+        'sources': [main_rs, files('system/main.c', 'system/main-exe.c')],
         'dependencies': [sdl]
       }]
     endif

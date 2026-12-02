@@ -28,15 +28,6 @@
 #include "system/replay.h"
 #include "system/system.h"
 
-#ifdef CONFIG_SDL
-/*
- * SDL insists on wrapping the main() function with its own implementation on
- * some platforms; it does so via a macro that renames our main function, so
- * <SDL.h> must be #included here even with no SDL code called from this file.
- */
-#include <SDL.h>
-#endif
-
 #ifdef CONFIG_DARWIN
 #include <CoreFoundation/CoreFoundation.h>
 #endif
@@ -66,7 +57,7 @@ static int os_darwin_cfrunloop_main(void)
 int (*qemu_main)(void) = os_darwin_cfrunloop_main;
 #endif
 
-int main(int argc, char **argv)
+int qemu_system_main(int argc, char **argv)
 {
     qemu_init(argc, argv);
 
